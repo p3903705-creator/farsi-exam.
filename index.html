@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آزمون فارسی نوبت اول</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
+    
+    * {
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    
+    .question-card {
+      transition: all 0.3s ease;
+    }
+    
+    .question-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .option-button {
+      transition: all 0.2s ease;
+    }
+    
+    .option-button:hover:not(.correct):not(.incorrect) {
+      transform: scale(1.02);
+    }
+    
+    .correct {
+      animation: correctPulse 0.5s ease;
+    }
+    
+    .incorrect {
+      animation: shake 0.5s ease;
+    }
+    
+    @keyframes correctPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 50%;
+      transform: translateX(50%);
+      padding: 12px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      z-index: 1000;
+      background: #3b82f6;
+      color: white;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto"></div>
+  <script>
+    const defaultConfig = {
+      background_color: '#f0f4f8',
+      surface_color: '#ffffff',
+      text_color: '#1a202c',
+      primary_action_color: '#3b82f6',
+      secondary_action_color: '#10b981',
+      font_family: 'Vazirmatn',
+      font_size: 16,
+      site_title: 'آزمون فارسی نوبت اول - کلاس هشتم',
+      welcome_message: 'آزمون درس فارسی نوبت اول (پیش از اینها، خوب جهان را ببین، ارمغان ایران، سفر شکفتن)',
+      start_button: 'شروع آزمون',
+      submit_button: 'ثبت پاسخ‌ها',
+      retry_button: 'آزمون مجدد'
+    };
+
+    // سوالات تستی
+    const multipleChoiceQuestions = [
+      {
+        id: 1,
+        text: 'درس «پیش از اینها» در مورد چه موضوعی است؟',
+        options: ['تاریخ و تمدن ایران', 'شعر و ادبیات', 'علوم طبیعی', 'جغرافیا'],
+        correct: 0
+      },
+      {
+        id: 2,
+        text: 'در جمله «کتاب را خواندم» کلمه «را» چه نقشی دارد؟',
+        options: ['نشانه مفعول', 'حرف اضافه', 'حرف ربط', 'نشانه فاعل'],
+        correct: 0
+      },
+      {
+        id: 3,
+        text: 'درس «خوب جهان را ببین» چه نوع متنی است؟',
+        options: ['داستان', 'شعر', 'مقاله', 'نمایشنامه'],
+        correct: 1
+      },
+      {
+        id: 4,
+        text: 'کدام گزینه فعل امر است؟',
+        options: ['می‌رود', 'بنویس', 'رفته است', 'خواهد رفت'],
+        correct: 1
+      },
+      {
+        id: 5,
+        text: 'کدام گزینه نمونه‌ای از آرایه تشبیه است؟',
+        options: ['دلم گرفته است', 'چهره‌اش مانند ماه بود', 'باران می‌بارد', 'خورشید طلوع کرد'],
+        correct: 1
+      },
+      {
+        id: 6,
+        text: 'در جمله «علی کتاب می‌خواند» کلمه «علی» چه نقش دستوری دارد؟',
+        options: ['مفعول', 'فاعل', 'متمم', 'مسند'],
+        correct: 1
+      },
+      {
+        id: 7,
+        text: 'واژه «دستان» چه نوع جمعی است؟',
+        options: ['جمع مکسر عربی', 'جمع سالم عربی', 'جمع فارسی', 'جمع شکسته فارسی'],
+        correct: 2
+      },
+      {
+        id: 8,
+        text: 'درس «ارمغان ایران» بر کدام ارزش تأکید دارد؟',
+        options: ['میهن‌دوستی و هویت ملی', 'ثروت و پول', 'قدرت', 'شهرت'],
+        correct: 0
+      },
+      {
+        id: 9,
+        text: 'کدام گزینه فعل ماضی ساده است؟',
+        options: ['می‌رفت', 'رفته بود', 'رفت', 'خواهد رفت'],
+        correct: 2
+      },
+      {
+        id: 10,
+        text: 'واژه «دانشگاه» چه نوع ساخت واژه‌ای دارد؟',
+        options: ['ساده', 'مرکب', 'مشتق', 'وامی'],
+        correct: 1
+      },
+      {
+        id: 11,
+        text: 'درس «سفر شکفتن» درباره چیست؟',
+        options: ['سفر به شهرهای دیگر', 'رشد و تحول انسان', 'گردشگری', 'تاریخ'],
+        correct: 1
+      },
+      {
+        id: 12,
+        text: 'در عبارت «شب تاریک و روز روشن» کدام آرایه ادبی به کار رفته؟',
+        options: ['تشبیه', 'استعاره', 'کنایه', 'تضاد'],
+        correct: 3
+      },
+      {
+        id: 13,
+        text: 'فعل «بخوان» در چه زمانی است؟',
+        options: ['ماضی', 'مضارع', 'امر', 'مضارع التزامی'],
+        correct: 2
+      },
+      {
+        id: 14,
+        text: 'کدام واژه مترادف «شادمانی» است؟',
+        options: ['اندوه', 'خوشی', 'نگرانی', 'ترس'],
+        correct: 1
+      },
+      {
+        id: 15,
+        text: 'کدام گزینه متضاد «بخل» است؟',
+        options: ['سخاوت', 'خساست', 'حسد', 'تنبلی'],
+        correct: 0
+      }
+    ];
+
+    // سوالات تشریحی
+    const essayQuestions = [
+      {
+        id: 1,
+        text: 'درس «پیش از اینها» چه پیامی درباره تمدن ایران به ما می‌دهد؟ (حداقل ۳ خط)'
+      },
+      {
+        id: 2,
+        text: 'از شعر «خوب جهان را ببین» چه می‌فهمید؟ پیام اصلی آن را توضیح دهید. (حداقل ۳ خط)'
+      },
+      {
+        id: 3,
+        text: 'به نظر شما چرا شناخت «ارمغان ایران» برای ما مهم است؟ (حداقل ۴ خط)'
+      }
+    ];
+
+    let currentView = 'start';
+    let studentName = '';
+    let userAnswers = new Array(multipleChoiceQuestions.length).fill(null);
+    let essayAnswers = new Array(essayQuestions.length).fill('');
+    let testHistory = [];
+    let isSubmitting = false;
+
+    function generateTestId() {
+      return `test_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    }
+
+    function saveToLocalStorage() {
+      const testData = {
+        test_id: generateTestId(),
+        student_name: studentName,
+        score: calculateScore(),
+        total_questions: multipleChoiceQuestions.length,
+        completed_at: new Date().toISOString(),
+        answers: JSON.stringify(userAnswers),
+        essay_answers: JSON.stringify(essayAnswers)
+      };
+
+      const history = JSON.parse(localStorage.getItem('testHistory') || '[]');
+      history.push(testData);
+      localStorage.setItem('testHistory', JSON.stringify(history));
+      testHistory = history;
+    }
+
+    function loadFromLocalStorage() {
+      testHistory = JSON.parse(localStorage.getItem('testHistory') || '[]');
+    }
+
+    function calculateScore() {
+      return userAnswers.reduce((acc, answer, index) => {
+        return acc + (answer === multipleChoiceQuestions[index].correct ? 1 : 0);
+      }, 0);
+    }
+
+    function submitTest() {
+      if (isSubmitting) return;
+
+      if (!studentName.trim()) {
+        showToast('لطفاً نام خود را وارد کنید');
+        return;
+      }
+      
+      const unanswered = userAnswers.some(a => a === null);
+      if (unanswered) {
+        showToast('لطفاً به همه سوالات تستی پاسخ دهید');
+        return;
+      }
+
+      const unansweredEssay = essayAnswers.some(a => !a.trim());
+      if (unansweredEssay) {
+        showToast('لطفاً به همه سوالات تشریحی پاسخ دهید');
+        return;
+      }
+
+      isSubmitting = true;
+      renderApp();
+      
+      setTimeout(() => {
+        saveToLocalStorage();
+        isSubmitting = false;
+        currentView = 'results';
+        renderApp();
+      }, 500);
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    function startTest() {
+      const nameInput = document.getElementById('studentName');
+      if (!nameInput.value.trim()) {
+        showToast('لطفاً نام خود را وارد کنید');
+        return;
+      }
+      studentName = nameInput.value.trim();
+      currentView = 'test';
+      userAnswers = new Array(multipleChoiceQuestions.length).fill(null);
+      essayAnswers = new Array(essayQuestions.length).fill('');
+      renderApp();
+    }
+
+    function selectAnswer(questionIndex, optionIndex) {
+      userAnswers[questionIndex] = optionIndex;
+      renderApp();
+    }
+
+    function updateEssayAnswer(questionIndex, value) {
+      essayAnswers[questionIndex] = value;
+    }
+
+    function goHome() {
+      currentView = 'start';
+      renderApp();
+    }
+
+    function renderApp() {
+      const config = defaultConfig;
+      const backgroundColor = config.background_color;
+      const surfaceColor = config.surface_color;
+      const textColor = config.text_color;
+      const primaryColor = config.primary_action_color;
+      const secondaryColor = config.secondary_action_color;
+      const fontFamily = config.font_family;
+      const fontSize = config.font_size;
+
+      document.body.style.backgroundColor = backgroundColor;
+      document.body.style.fontFamily = `${fontFamily}, Vazirmatn, sans-serif`;
+
+      const app = document.getElementById('app');
+
+      if (currentView === 'start') {
+        app.innerHTML = `
+          <div style="background-color: ${backgroundColor}; min-height: 100%; padding: 32px 16px;">
+            <div style="max-width: 800px; margin: 0 auto;">
+              <h1 class="title" style="font-size: ${fontSize * 2}px; font-weight: bold; text-align: center; margin-bottom: 8px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                ${config.site_title}
+              </h1>
+              <p class="body-text" style="font-size: ${fontSize}px; text-align: center; margin-bottom: 32px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                ${config.welcome_message}
+              </p>
+              
+              <div class="question-card" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 32px;">
+                <h2 class="subtitle" style="font-size: ${fontSize * 1.5}px; font-weight: 600; margin-bottom: 16px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                  📝 درباره آزمون
+                </h2>
+                <div class="body-text" style="font-size: ${fontSize}px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif; line-height: 1.6;">
+                  <p style="margin-bottom: 12px;">• تعداد سوالات تستی: ${multipleChoiceQuestions.length} سوال</p>
+                  <p style="margin-bottom: 12px;">• تعداد سوالات تشریحی: ${essayQuestions.length} سوال</p>
+                  <p style="margin-bottom: 12px;">• دروس: پیش از اینها، خوب جهان را ببین، ارمغان ایران، سفر شکفتن</p>
+                  <p style="margin-bottom: 24px;">• زمان: نامحدود</p>
+                  
+                  <label for="studentName" style="display: block; margin-bottom: 8px; font-weight: 600;">نام و نام خانوادگی:</label>
+                  <input 
+                    type="text" 
+                    id="studentName" 
+                    placeholder="نام خود را وارد کنید"
+                    style="width: 100%; padding: 12px 16px; border: 2px solid ${textColor}30; border-radius: 8px; margin-bottom: 16px; font-size: ${fontSize}px; font-family: ${fontFamily}, Vazirmatn, sans-serif; background-color: ${backgroundColor}; color: ${textColor};"
+                  />
+                  
+                  <button onclick="startTest()" class="primary-button option-button" style="background-color: ${primaryColor}; color: white; width: 100%; padding: 16px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: ${fontSize}px; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                    ${config.start_button}
+                  </button>
+                </div>
+              </div>
+
+              ${testHistory.length > 0 ? `
+                <div class="question-card" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                  <h2 class="subtitle" style="font-size: ${fontSize * 1.5}px; font-weight: 600; margin-bottom: 16px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                    📊 تاریخچه آزمون‌ها
+                  </h2>
+                  <div style="display: grid; gap: 12px;">
+                    ${testHistory.slice(-5).reverse().map(test => {
+                      const date = new Date(test.completed_at);
+                      const percentage = Math.round((test.score / test.total_questions) * 100);
+                      return `
+                        <div class="history-card" style="background-color: ${backgroundColor}; padding: 16px; border-radius: 8px;">
+                          <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                              <p class="body-text" style="font-size: ${fontSize}px; font-weight: 600; margin-bottom: 4px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                                ${test.student_name} - نمره: ${test.score} از ${test.total_questions} (${percentage}٪)
+                              </p>
+                              <p class="small-text" style="font-size: ${fontSize * 0.875}px; color: ${textColor}; opacity: 0.7; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                                ${date.toLocaleDateString('fa-IR')} - ${date.toLocaleTimeString('fa-IR', {hour: '2-digit', minute: '2-digit'})}
+                              </p>
+                            </div>
+                            <div style="font-size: ${fontSize * 1.5}px;">
+                              ${percentage >= 80 ? '🏆' : percentage >= 60 ? '👍' : '📚'}
+                            </div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      } else if (currentView === 'test') {
+        app.innerHTML = `
+          <div style="background-color: ${backgroundColor}; min-height: 100%; padding: 32px 16px;">
+            <div style="max-width: 800px; margin: 0 auto;">
+              <div style="background-color: ${surfaceColor}; border-radius: 12px; padding: 16px 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                <p style="font-size: ${fontSize * 1.1}px; font-weight: 600; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                  👤 دانش‌آموز: ${studentName}
+                </p>
+              </div>
+
+              <h1 class="title" style="font-size: ${fontSize * 2}px; font-weight: bold; text-align: center; margin-bottom: 32px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                بخش اول: سوالات تستی
+              </h1>
+              
+              <div style="display: grid; gap: 24px; margin-bottom: 48px;">
+                ${multipleChoiceQuestions.map((q, qIndex) => `
+                  <div class="question-card" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    <h3 class="subtitle" style="font-size: ${fontSize * 1.25}px; font-weight: 600; margin-bottom: 16px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                      ${qIndex + 1}. ${q.text}
+                    </h3>
+                    <div style="display: grid; gap: 12px;">
+                      ${q.options.map((option, oIndex) => `
+                        <button 
+                          onclick="selectAnswer(${qIndex}, ${oIndex})"
+                          class="option-button ${userAnswers[qIndex] === oIndex ? 'secondary-button' : ''}"
+                          style="background-color: ${userAnswers[qIndex] === oIndex ? secondaryColor : backgroundColor}; 
+                                 color: ${userAnswers[qIndex] === oIndex ? 'white' : textColor};
+                                 padding: 16px; 
+                                 border-radius: 8px; 
+                                 text-align: right; 
+                                 border: 2px solid ${userAnswers[qIndex] === oIndex ? secondaryColor : 'transparent'}; 
+                                 cursor: pointer;
+                                 font-size: ${fontSize}px;
+                                 font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                          ${option}
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <h1 class="title" style="font-size: ${fontSize * 2}px; font-weight: bold; text-align: center; margin-bottom: 32px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                بخش دوم: سوالات تشریحی
+              </h1>
+
+              <div style="display: grid; gap: 24px; margin-bottom: 32px;">
+                ${essayQuestions.map((q, qIndex) => `
+                  <div class="question-card" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    <h3 class="subtitle" style="font-size: ${fontSize * 1.25}px; font-weight: 600; margin-bottom: 16px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                      ${qIndex + 1}. ${q.text}
+                    </h3>
+                    <textarea
+                      id="essay_${qIndex}"
+                      onchange="updateEssayAnswer(${qIndex}, this.value)"
+                      placeholder="پاسخ خود را اینجا بنویسید..."
+                      style="width: 100%; min-height: 120px; padding: 16px; border: 2px solid ${textColor}30; border-radius: 8px; font-size: ${fontSize}px; font-family: ${fontFamily}, Vazirmatn, sans-serif; background-color: ${backgroundColor}; color: ${textColor}; resize: vertical;"
+                    >${essayAnswers[qIndex]}</textarea>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div style="margin-top: 32px; display: flex; gap: 12px; justify-content: center;">
+                <button 
+                  onclick="goHome()"
+                  style="background-color: ${backgroundColor}; 
+                         color: ${textColor}; 
+                         padding: 16px 32px; 
+                         border-radius: 8px; 
+                         font-weight: 600; 
+                         border: 2px solid ${textColor}; 
+                         cursor: pointer;
+                         font-size: ${fontSize}px;
+                         font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                  بازگشت
+                </button>
+                <button 
+                  onclick="submitTest()"
+                  class="primary-button option-button"
+                  ${isSubmitting ? 'disabled' : ''}
+                  style="background-color: ${primaryColor}; 
+                         color: white; 
+                         padding: 16px 32px; 
+                         border-radius: 8px; 
+                         font-weight: 600; 
+                         border: none; 
+                         cursor: ${isSubmitting ? 'not-allowed' : 'pointer'};
+                         opacity: ${isSubmitting ? '0.6' : '1'};
+                         font-size: ${fontSize}px;
+                         font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                  ${isSubmitting ? 'در حال ثبت...' : (config.submit_button)}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      } else if (currentView === 'results') {
+        const score = calculateScore();
+        const percentage = Math.round((score / multipleChoiceQuestions.length) * 100);
+
+        app.innerHTML = `
+          <div style="background-color: ${backgroundColor}; min-height: 100%; padding: 32px 16px;">
+            <div style="max-width: 800px; margin: 0 auto;">
+              <div class="question-card" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 32px; text-align: center;">
+                <div style="font-size: ${fontSize * 4}px; margin-bottom: 16px;">
+                  ${percentage >= 80 ? '🎉' : percentage >= 60 ? '👍' : '💪'}
+                </div>
+                <h1 class="title" style="font-size: ${fontSize * 2}px; font-weight: bold; margin-bottom: 16px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                  نتیجه آزمون ${studentName}
+                </h1>
+                <p class="subtitle" style="font-size: ${fontSize * 2}px; font-weight: bold; color: ${primaryColor}; margin-bottom: 8px; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                  ${score} از ${multipleChoiceQuestions.length}
+                </p>
+                <p class="body-text" style="font-size: ${fontSize * 1.25}px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                  ${percentage}٪ پاسخ صحیح
+                </p>
+              </div>
+
+              <h2 class="subtitle" style="font-size: ${fontSize * 1.5}px; font-weight: 600; margin-bottom: 24px; color: ${textColor}; text-align: center; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                بررسی سوالات تستی
+              </h2>
+
+              <div style="display: grid; gap: 24px; margin-bottom: 48px;">
+                ${multipleChoiceQuestions.map((q, qIndex) => {
+                  const userAnswer = userAnswers[qIndex];
+                  const isCorrect = userAnswer === q.correct;
+                  return `
+                    <div class="question-card ${isCorrect ? 'correct' : 'incorrect'}" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-right: 4px solid ${isCorrect ? secondaryColor : '#ef4444'};">
+                      <div style="display: flex; align-items: start; gap: 12px; margin-bottom: 16px;">
+                        <span style="font-size: ${fontSize * 1.5}px;">${isCorrect ? '✅' : '❌'}</span>
+                        <h3 class="subtitle" style="font-size: ${fontSize * 1.25}px; font-weight: 600; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                          ${qIndex + 1}. ${q.text}
+                        </h3>
+                      </div>
+                      <div style="display: grid; gap: 8px;">
+                        ${q.options.map((option, oIndex) => {
+                          let bgColor = backgroundColor;
+                          let txtColor = textColor;
+                          let borderColor = 'transparent';
+                          
+                          if (oIndex === q.correct) {
+                            bgColor = secondaryColor;
+                            txtColor = 'white';
+                          } else if (oIndex === userAnswer && !isCorrect) {
+                            bgColor = '#fee2e2';
+                            borderColor = '#ef4444';
+                          }
+                          
+                          return `
+                            <div style="background-color: ${bgColor}; 
+                                        color: ${txtColor}; 
+                                        padding: 12px 16px; 
+                                        border-radius: 8px; 
+                                        border: 2px solid ${borderColor};
+                                        font-size: ${fontSize}px;
+                                        font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                              ${option} ${oIndex === q.correct ? '✓' : ''}
+                            </div>
+                          `;
+                        }).join('')}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+
+              <h2 class="subtitle" style="font-size: ${fontSize * 1.5}px; font-weight: 600; margin-bottom: 24px; color: ${textColor}; text-align: center; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                پاسخ‌های تشریحی شما
+              </h2>
+
+              <div style="display: grid; gap: 24px; margin-bottom: 32px;">
+                ${essayQuestions.map((q, qIndex) => `
+                  <div class="question-card" style="background-color: ${surfaceColor}; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);">
+                    <h3 class="subtitle" style="font-size: ${fontSize * 1.25}px; font-weight: 600; margin-bottom: 16px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                      ${qIndex + 1}. ${q.text}
+                    </h3>
+                    <div style="background-color: ${backgroundColor}; padding: 16px; border-radius: 8px; border-right: 4px solid ${primaryColor};">
+                      <p style="font-size: ${fontSize}px; color: ${textColor}; font-family: ${fontFamily}, Vazirmatn, sans-serif; line-height: 1.8; white-space: pre-wrap;">
+                        ${essayAnswers[qIndex] || 'بدون پاسخ'}
+                      </p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div style="display: flex; gap: 12px; justify-content: center;">
+                <button 
+                  onclick="goHome()"
+                  style="background-color: ${backgroundColor}; 
+                         color: ${textColor}; 
+                         padding: 16px 32px; 
+                         border-radius: 8px; 
+                         font-weight: 600; 
+                         border: 2px solid ${textColor}; 
+                         cursor: pointer;
+                         font-size: ${fontSize}px;
+                         font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                  بازگشت به خانه
+                </button>
+                <button 
+                  onclick="currentView = 'start'; renderApp();"
+                  class="primary-button option-button"
+                  style="background-color: ${primaryColor}; 
+                         color: white; 
+                         padding: 16px 32px; 
+                         border-radius: 8px; 
+                         font-weight: 600; 
+                         border: none; 
+                         cursor: pointer;
+                         font-size: ${fontSize}px;
+                         font-family: ${fontFamily}, Vazirmatn, sans-serif;">
+                  ${config.retry_button}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    loadFromLocalStorage();
+    renderApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b2a328fd79dd821',t:'MTc2NjUxNzQyOS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
