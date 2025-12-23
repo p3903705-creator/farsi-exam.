@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>آزمون فارسی نوبت اول</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+    }
+    
+    @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700&display=swap');
+    
+    * {
+      font-family: 'Vazirmatn', sans-serif;
+    }
+    
+    .question-card {
+      transition: all 0.3s ease;
+    }
+    
+    .question-card:hover {
+      transform: translateY(-2px);
+    }
+    
+    .option-button {
+      transition: all 0.2s ease;
+    }
+    
+    .option-button:hover:not(.correct):not(.incorrect) {
+      transform: scale(1.02);
+    }
+    
+    @keyframes correctPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-10px); }
+      75% { transform: translateX(10px); }
+    }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 50%;
+      transform: translateX(50%);
+      padding: 12px 24px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      z-index: 1000;
+      background: #3b82f6;
+      color: white;
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="/_sdk/element_sdk.js" type="text/javascript"></script>
+ </head>
+ <body>
+  <div id="app"></div>
+  <script>
+    const defaultConfig = {
+      background_color: '#f0f4f8',
+      surface_color: '#ffffff',
+      text_color: '#1a202c',
+      primary_action_color: '#3b82f6',
+      secondary_action_color: '#10b981',
+      font_family: 'Vazirmatn',
+      font_size: 16,
+      site_title: 'آزمون فارسی نوبت اول - کلاس هشتم',
+      welcome_message: 'آزمون درس فارسی نوبت اول (پیش از اینها، خوب جهان را ببین، ارمغان ایران، سفر شکفتن)',
+      start_button: 'شروع آزمون',
+      submit_button: 'ثبت پاسخ‌ها',
+      retry_button: 'آزمون مجدد'
+    };
+
+    const multipleChoiceQuestions = [
+      {
+        id: 1,
+        text: 'در درس «پیش از اینها» نویسنده از چه زمانی سخن می‌گوید؟',
+        options: ['دوران باستان و تمدن‌های کهن ایران', 'دوران معاصر', 'دوران اسلامی', 'دوران صفویه'],
+        correct: 0
+      },
+      {
+        id: 2,
+        text: 'پیام اصلی درس «پیش از اینها» چیست؟',
+        options: ['اهمیت تاریخ و ریشه‌های فرهنگی', 'اهمیت تکنولوژی', 'اهمیت ثروت', 'اهمیت قدرت'],
+        correct: 0
+      },
+      {
+        id: 3,
+        text: 'در شعر «خوب جهان را ببین» شاعر از ما چه می‌خواهد؟',
+        options: ['فقط به خودمان فکر کنیم', 'با دید مثبت به جهان نگاه کنیم', 'از جهان فرار کنیم', 'همیشه غمگین باشیم'],
+        correct: 1
+      },
+      {
+        id: 4,
+        text: 'مفهوم «خوب جهان را ببین» یعنی:',
+        options: ['چشم بر زشتی‌ها بستن', 'نگاه امیدوارانه و خوش‌بینانه به زندگی', 'بی‌تفاوت بودن', 'فقط به زیبایی‌های ظاهری توجه کردن'],
+        correct: 1
+      },
+      {
+        id: 5,
+        text: 'در درس «ارمغان ایران» منظور از ارمغان چیست؟',
+        options: ['هدایای مادی', 'میراث فرهنگی و معنوی', 'پول و ثروت', 'لباس و زیور'],
+        correct: 1
+      },
+      {
+        id: 6,
+        text: 'کدام مورد از ارمغان‌های ایران است؟',
+        options: ['زبان فارسی و ادب', 'فقط طبیعت', 'فقط معماری', 'فقط موسیقی'],
+        correct: 0
+      },
+      {
+        id: 7,
+        text: 'درس «سفر شکفتن» به چه معناست؟',
+        options: ['سفر به باغ‌های گل', 'مسیر رشد و تکامل انسان', 'سفر به شهرهای دیگر', 'گردشگری در طبیعت'],
+        correct: 1
+      },
+      {
+        id: 8,
+        text: 'منظور از «شکفتن» در این درس چیست؟',
+        options: ['شکوفه دادن گل‌ها', 'رشد استعدادها و پیشرفت', 'سفر کردن', 'خوشحال بودن'],
+        correct: 1
+      },
+      {
+        id: 9,
+        text: 'کدام یک از ویژگی‌های تمدن‌های باستانی ایران است؟',
+        options: ['پیشرفت در علم، هنر و معماری', 'فقط جنگ و فتح', 'عدم توجه به فرهنگ', 'انزوای اجتماعی'],
+        correct: 0
+      },
+      {
+        id: 10,
+        text: 'چرا شناخت تاریخ و فرهنگ گذشته برای ما مهم است؟',
+        options: ['برای فخر فروشی', 'برای شناخت هویت و ریشه‌های خود', 'فقط برای امتحان', 'اهمیتی ندارد'],
+        correct: 1
+      },
+      {
+        id: 11,
+        text: 'در جمله «کتاب را خواندم» نقش دستوری «کتاب» چیست؟',
+        options: ['فاعل', 'مفعول', 'مسند', 'قید'],
+        correct: 1
+      },
+      {
+        id: 12,
+        text: 'فعل «بنویس» در چه زمانی است؟',
+        options: ['ماضی', 'مضارع اخباری', 'امر', 'مضارع التزامی'],
+        correct: 2
+      },
+      {
+        id: 13,
+        text: 'کدام گزینه نمونه‌ای از مفعول است؟',
+        options: ['علی در کلاس است', 'کتاب را خواندم', 'مادرم آمد', 'پدر می‌رود'],
+        correct: 1
+      },
+      {
+        id: 14,
+        text: 'واژه «دانش‌آموز» چه نوع واژه‌ای است؟',
+        options: ['ساده', 'مرکب', 'مشتق با پیشوند', 'مشتق با پسوند'],
+        correct: 1
+      },
+      {
+        id: 15,
+        text: 'کدام واژه مترادف «امید» است؟',
+        options: ['ناامیدی', 'یأس', 'آرزو', 'ترس'],
+        correct: 2
+      },
+      {
+        id: 16,
+        text: 'در عبارت «باران می‌بارد» فعل در چه زمانی است؟',
+        options: ['ماضی ساده', 'مضارع اخباری', 'ماضی استمراری', 'امر'],
+        correct: 1
+      },
+      {
+        id: 17,
+        text: 'کدام گزینه فعل ماضی ساده است؟',
+        options: ['می‌نویسد', 'نوشت', 'خواهد نوشت', 'بنویس'],
+        correct: 1
+      },
+      {
+        id: 18,
+        text: 'نشانه مفعول در زبان فارسی کدام است؟',
+        options: ['به', 'از', 'را', 'با'],
+        correct: 2
+      },
+      {
+        id: 19,
+        text: 'کدام واژه متضاد «دوستی» است؟',
+        options: ['محبت', 'مهربانی', 'دشمنی', 'صداقت'],
+        correct: 2
+      },
+      {
+        id: 20,
+        text: 'منظور از «هویت ملی» چیست؟',
+        options: ['شناسنامه', 'ویژگی‌های فرهنگی و تاریخی یک ملت', 'نام شهر', 'نام خانوادگی'],
+        correct: 1
+      }
+    ];
+
+    const essayQuestions = [
+      {
+        id: 1,
+        text: 'درباره اهمیت شناخت تاریخ و تمدن گذشته ایران بنویسید. چرا باید «پیش از اینها» را بشناسیم؟ (حداقل ۴ خط)'
+      },
+      {
+        id: 2,
+        text: 'با توجه به شعر «خوب جهان را ببین»، توضیح دهید که داشتن نگاه مثبت و امیدوارانه چه تأثیری بر زندگی ما دارد؟ (حداقل ۴ خط)'
+      },
+      {
+        id: 3,
+        text: 'از «ارمغان ایران» چه چیزهایی را می‌شناسید؟ به نظر شما چگونه می‌توانیم این میراث فرهنگی را حفظ و به نسل‌های بعد منتقل کنیم؟ (حداقل ۵ خط)'
+      },
+      {
+        id: 4,
+        text: '«سفر شکفتن» را برای خودتان تعریف کنید. شما در زندگی‌تان چگونه می‌توانید به شکوفایی برسید؟ (حداقل ۴ خط)'
+      }
+    ];
+
+    let currentView = 'start';
+    let studentName = '';
+    let userAnswers = new Array(multipleChoiceQuestions.length).fill(null);
+    let essayAnswers = new Array(essayQuestions.length).fill('');
+    let testHistory = [];
+    let isSubmitting = false;
+
+    function generateTestId() {
+      return 'test_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+    }
+
+    function saveToLocalStorage() {
+      const testData = {
+        test_id: generateTestId(),
+        student_name: studentName,
+        score: calculateScore(),
+        total_questions: multipleChoiceQuestions.length,
+        completed_at: new Date().toISOString(),
+        answers: JSON.stringify(userAnswers),
+        essay_answers: JSON.stringify(essayAnswers)
+      };
+
+      const history = JSON.parse(localStorage.getItem('testHistory') || '[]');
+      history.push(testData);
+      localStorage.setItem('testHistory', JSON.stringify(history));
+      testHistory = history;
+    }
+
+    function loadFromLocalStorage() {
+      testHistory = JSON.parse(localStorage.getItem('testHistory') || '[]');
+    }
+
+    function calculateScore() {
+      return userAnswers.reduce(function(acc, answer, index) {
+        return acc + (answer === multipleChoiceQuestions[index].correct ? 1 : 0);
+      }, 0);
+    }
+
+    function submitTest() {
+      if (isSubmitting) return;
+
+      if (!studentName.trim()) {
+        showToast('لطفاً نام خود را وارد کنید');
+        return;
+      }
+      
+      const unanswered = userAnswers.some(function(a) { return a === null; });
+      if (unanswered) {
+        showToast('لطفاً به همه سوالات تستی پاسخ دهید');
+        return;
+      }
+
+      const unansweredEssay = essayAnswers.some(function(a) { return !a.trim(); });
+      if (unansweredEssay) {
+        showToast('لطفاً به همه سوالات تشریحی پاسخ دهید');
+        return;
+      }
+
+      isSubmitting = true;
+      renderApp();
+      
+      setTimeout(function() {
+        saveToLocalStorage();
+        isSubmitting = false;
+        currentView = 'results';
+        renderApp();
+      }, 500);
+    }
+
+    function showToast(message) {
+      const toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.textContent = message;
+      document.body.appendChild(toast);
+      setTimeout(function() { toast.remove(); }, 3000);
+    }
+
+    function startTest() {
+      const nameInput = document.getElementById('studentName');
+      if (!nameInput.value.trim()) {
+        showToast('لطفاً نام خود را وارد کنید');
+        return;
+      }
+      studentName = nameInput.value.trim();
+      currentView = 'test';
+      userAnswers = new Array(multipleChoiceQuestions.length).fill(null);
+      essayAnswers = new Array(essayQuestions.length).fill('');
+      renderApp();
+    }
+
+    function selectAnswer(questionIndex, optionIndex) {
+      userAnswers[questionIndex] = optionIndex;
+      renderApp();
+    }
+
+    function updateEssayAnswer(questionIndex, value) {
+      essayAnswers[questionIndex] = value;
+    }
+
+    function goHome() {
+      currentView = 'start';
+      renderApp();
+    }
+
+    function renderApp() {
+      const config = defaultConfig;
+      const backgroundColor = config.background_color;
+      const surfaceColor = config.surface_color;
+      const textColor = config.text_color;
+      const primaryColor = config.primary_action_color;
+      const secondaryColor = config.secondary_action_color;
+      const fontFamily = config.font_family;
+      const fontSize = config.font_size;
+
+      document.body.style.backgroundColor = backgroundColor;
+      document.body.style.fontFamily = fontFamily + ', Vazirmatn, sans-serif';
+
+      const app = document.getElementById('app');
+
+      if (currentView === 'start') {
+        app.innerHTML = '<div style="background-color: ' + backgroundColor + '; min-height: 100vh; padding: 32px 16px;"><div style="max-width: 800px; margin: 0 auto;"><h1 style="font-size: ' + (fontSize * 2) + 'px; font-weight: bold; text-align: center; margin-bottom: 8px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + config.site_title + '</h1><p style="font-size: ' + fontSize + 'px; text-align: center; margin-bottom: 32px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + config.welcome_message + '</p><div class="question-card" style="background-color: ' + surfaceColor + '; border-radius: 12px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 32px;"><h2 style="font-size: ' + (fontSize * 1.5) + 'px; font-weight: 600; margin-bottom: 16px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">📝 درباره آزمون</h2><div style="font-size: ' + fontSize + 'px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif; line-height: 1.6;"><p style="margin-bottom: 12px;">• تعداد سوالات تستی: ' + multipleChoiceQuestions.length + ' سوال</p><p style="margin-bottom: 12px;">• تعداد سوالات تشریحی: ' + essayQuestions.length + ' سوال</p><p style="margin-bottom: 12px;">• دروس: پیش از اینها، خوب جهان را ببین، ارمغان ایران، سفر شکفتن</p><p style="margin-bottom: 24px;">• زمان: نامحدود</p><label for="studentName" style="display: block; margin-bottom: 8px; font-weight: 600;">نام و نام خانوادگی:</label><input type="text" id="studentName" placeholder="نام خود را وارد کنید" style="width: 100%; padding: 12px 16px; border: 2px solid rgba(26, 32, 44, 0.2); border-radius: 8px; margin-bottom: 16px; font-size: ' + fontSize + 'px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif; background-color: ' + backgroundColor + '; color: ' + textColor + ';"/><button onclick="startTest()" class="option-button" style="background-color: ' + primaryColor + '; color: white; width: 100%; padding: 16px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: ' + fontSize + 'px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + config.start_button + '</button></div></div></div></div>';
+      } else if (currentView === 'test') {
+        let questionsHTML = '';
+        for (let qIndex = 0; qIndex < multipleChoiceQuestions.length; qIndex++) {
+          const q = multipleChoiceQuestions[qIndex];
+          let optionsHTML = '';
+          for (let oIndex = 0; oIndex < q.options.length; oIndex++) {
+            const isSelected = userAnswers[qIndex] === oIndex;
+            optionsHTML += '<button onclick="selectAnswer(' + qIndex + ', ' + oIndex + ')" class="option-button" style="background-color: ' + (isSelected ? secondaryColor : backgroundColor) + '; color: ' + (isSelected ? 'white' : textColor) + '; padding: 16px; border-radius: 8px; text-align: right; border: 2px solid ' + (isSelected ? secondaryColor : 'transparent') + '; cursor: pointer; font-size: ' + fontSize + 'px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif; display: block; width: 100%; margin-bottom: 12px;">' + q.options[oIndex] + '</button>';
+          }
+          questionsHTML += '<div class="question-card" style="background-color: ' + surfaceColor + '; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 24px;"><h3 style="font-size: ' + (fontSize * 1.25) + 'px; font-weight: 600; margin-bottom: 16px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + (qIndex + 1) + '. ' + q.text + '</h3><div>' + optionsHTML + '</div></div>';
+        }
+
+        let essayHTML = '';
+        for (let qIndex = 0; qIndex < essayQuestions.length; qIndex++) {
+          const q = essayQuestions[qIndex];
+          essayHTML += '<div class="question-card" style="background-color: ' + surfaceColor + '; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 24px;"><h3 style="font-size: ' + (fontSize * 1.25) + 'px; font-weight: 600; margin-bottom: 16px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + (qIndex + 1) + '. ' + q.text + '</h3><textarea id="essay_' + qIndex + '" onchange="updateEssayAnswer(' + qIndex + ', this.value)" placeholder="پاسخ خود را اینجا بنویسید..." style="width: 100%; min-height: 150px; padding: 16px; border: 2px solid rgba(26, 32, 44, 0.2); border-radius: 8px; font-size: ' + fontSize + 'px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif; background-color: ' + backgroundColor + '; color: ' + textColor + '; resize: vertical;">' + essayAnswers[qIndex] + '</textarea></div>';
+        }
+
+        app.innerHTML = '<div style="background-color: ' + backgroundColor + '; min-height: 100vh; padding: 32px 16px;"><div style="max-width: 800px; margin: 0 auto;"><div style="background-color: ' + surfaceColor + '; border-radius: 12px; padding: 16px 24px; margin-bottom: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1);"><p style="font-size: ' + (fontSize * 1.1) + 'px; font-weight: 600; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">👤 دانش‌آموز: ' + studentName + '</p></div><h1 style="font-size: ' + (fontSize * 2) + 'px; font-weight: bold; text-align: center; margin-bottom: 32px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">بخش اول: سوالات تستی (۲۰ سوال)</h1>' + questionsHTML + '<h1 style="font-size: ' + (fontSize * 2) + 'px; font-weight: bold; text-align: center; margin-bottom: 32px; margin-top: 48px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">بخش دوم: سوالات تشریحی (۴ سوال)</h1>' + essayHTML + '<div style="margin-top: 32px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;"><button onclick="goHome()" style="background-color: ' + backgroundColor + '; color: ' + textColor + '; padding: 16px 32px; border-radius: 8px; font-weight: 600; border: 2px solid ' + textColor + '; cursor: pointer; font-size: ' + fontSize + 'px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">بازگشت</button><button onclick="submitTest()" ' + (isSubmitting ? 'disabled' : '') + ' style="background-color: ' + primaryColor + '; color: white; padding: 16px 32px; border-radius: 8px; font-weight: 600; border: none; cursor: ' + (isSubmitting ? 'not-allowed' : 'pointer') + '; opacity: ' + (isSubmitting ? '0.6' : '1') + '; font-size: ' + fontSize + 'px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + (isSubmitting ? 'در حال ثبت...' : config.submit_button) + '</button></div></div></div>';
+      } else if (currentView === 'results') {
+        const score = calculateScore();
+        const percentage = Math.round((score / multipleChoiceQuestions.length) * 100);
+        
+        let resultsHTML = '';
+        for (let qIndex = 0; qIndex < multipleChoiceQuestions.length; qIndex++) {
+          const q = multipleChoiceQuestions[qIndex];
+          const userAnswer = userAnswers[qIndex];
+          const isCorrect = userAnswer === q.correct;
+          
+          let optionsHTML = '';
+          for (let oIndex = 0; oIndex < q.options.length; oIndex++) {
+            let bgColor = backgroundColor;
+            let txtColor = textColor;
+            let borderColor = 'transparent';
+            
+            if (oIndex === q.correct) {
+              bgColor = secondaryColor;
+              txtColor = 'white';
+            } else if (oIndex === userAnswer && !isCorrect) {
+              bgColor = '#fee2e2';
+              borderColor = '#ef4444';
+            }
+            
+            optionsHTML += '<div style="background-color: ' + bgColor + '; color: ' + txtColor + '; padding: 12px 16px; border-radius: 8px; border: 2px solid ' + borderColor + '; font-size: ' + fontSize + 'px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif; margin-bottom: 8px;">' + q.options[oIndex] + (oIndex === q.correct ? ' ✓' : '') + '</div>';
+          }
+          
+          resultsHTML += '<div class="question-card" style="background-color: ' + surfaceColor + '; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); border-right: 4px solid ' + (isCorrect ? secondaryColor : '#ef4444') + '; margin-bottom: 24px;"><div style="display: flex; align-items: start; gap: 12px; margin-bottom: 16px;"><span style="font-size: ' + (fontSize * 1.5) + 'px;">' + (isCorrect ? '✅' : '❌') + '</span><h3 style="font-size: ' + (fontSize * 1.25) + 'px; font-weight: 600; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + (qIndex + 1) + '. ' + q.text + '</h3></div><div>' + optionsHTML + '</div></div>';
+        }
+
+        let essayResultsHTML = '';
+        for (let qIndex = 0; qIndex < essayQuestions.length; qIndex++) {
+          const q = essayQuestions[qIndex];
+          essayResultsHTML += '<div class="question-card" style="background-color: ' + surfaceColor + '; border-radius: 12px; padding: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 24px;"><h3 style="font-size: ' + (fontSize * 1.25) + 'px; font-weight: 600; margin-bottom: 16px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + (qIndex + 1) + '. ' + q.text + '</h3><div style="background-color: ' + backgroundColor + '; padding: 16px; border-radius: 8px; border-right: 4px solid ' + primaryColor + ';"><p style="font-size: ' + fontSize + 'px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif; line-height: 1.8; white-space: pre-wrap;">' + (essayAnswers[qIndex] || 'بدون پاسخ') + '</p></div></div>';
+        }
+
+        app.innerHTML = '<div style="background-color: ' + backgroundColor + '; min-height: 100vh; padding: 32px 16px;"><div style="max-width: 800px; margin: 0 auto;"><div class="question-card" style="background-color: ' + surfaceColor + '; border-radius: 12px; padding: 32px; box-shadow: 0 2px 8px rgba(0,0,0,0.1); margin-bottom: 32px; text-align: center;"><div style="font-size: ' + (fontSize * 4) + 'px; margin-bottom: 16px;">' + (percentage >= 80 ? '🎉' : percentage >= 60 ? '👍' : '💪') + '</div><h1 style="font-size: ' + (fontSize * 2) + 'px; font-weight: bold; margin-bottom: 16px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">نتیجه آزمون ' + studentName + '</h1><p style="font-size: ' + (fontSize * 2) + 'px; font-weight: bold; color: ' + primaryColor + '; margin-bottom: 8px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + score + ' از ' + multipleChoiceQuestions.length + '</p><p style="font-size: ' + (fontSize * 1.25) + 'px; color: ' + textColor + '; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + percentage + '٪ پاسخ صحیح</p></div><h2 style="font-size: ' + (fontSize * 1.5) + 'px; font-weight: 600; margin-bottom: 24px; color: ' + textColor + '; text-align: center; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">بررسی سوالات تستی</h2>' + resultsHTML + '<h2 style="font-size: ' + (fontSize * 1.5) + 'px; font-weight: 600; margin-bottom: 24px; margin-top: 48px; color: ' + textColor + '; text-align: center; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">پاسخ‌های تشریحی شما</h2>' + essayResultsHTML + '<div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;"><button onclick="goHome()" style="background-color: ' + backgroundColor + '; color: ' + textColor + '; padding: 16px 32px; border-radius: 8px; font-weight: 600; border: 2px solid ' + textColor + '; cursor: pointer; font-size: ' + fontSize + 'px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">بازگشت به خانه</button><button onclick="currentView = \'start\'; renderApp();" class="option-button" style="background-color: ' + primaryColor + '; color: white; padding: 16px 32px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: ' + fontSize + 'px; font-family: ' + fontFamily + ', Vazirmatn, sans-serif;">' + config.retry_button + '</button></div></div></div>';
+      }
+    }
+
+    loadFromLocalStorage();
+    renderApp();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9b2a7b678549e191',t:'MTc2NjUyMDQxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
